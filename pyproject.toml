@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "symmetric-diffusion"
+version = "0.4.0"
+description = "Wallpaper-group symmetric, seamlessly tiling image generation with Stable Diffusion"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.0", "diffusers>=0.25.0", "transformers>=4.30.0", "accelerate>=0.20.0",
+    "safetensors", "numpy", "Pillow",
+]
+
+[tool.setuptools]
+packages = ["symmetric_diffusion"]

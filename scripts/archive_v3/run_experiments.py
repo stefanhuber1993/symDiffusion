@@ -4,6 +4,7 @@ Run a batch of experiments to understand artifact sources and test groups.
 Saves all results to experiments/ directory.
 """
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import torch
 import os
 import time

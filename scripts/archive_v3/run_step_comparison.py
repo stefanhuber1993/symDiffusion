@@ -8,13 +8,13 @@ Usage:
     python3 run_step_comparison.py
 """
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import os
 import sys
 import torch
 from PIL import Image, ImageDraw, ImageFont
 import numpy as np
 
-sys.path.insert(0, os.path.dirname(__file__))
 from symmetric_diffusion import SymmetricDiffusionPipeline
 
 # ── Config ────────────────────────────────────────────────────────────────────

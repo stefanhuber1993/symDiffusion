@@ -1,4 +1,5 @@
 """Quick runner for the view-based plane sampler (symmetric_diffusion/view_sampler.py)."""
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))  # repo root
 import argparse, time
 from pathlib import Path
 import torch

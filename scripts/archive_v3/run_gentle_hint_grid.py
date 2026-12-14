@@ -10,11 +10,11 @@ The seed images are now symmetrized before blending so they don't break
 the symmetry that pg will enforce later.
 """
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import os, sys, math, torch
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, os.path.dirname(__file__))
 from symmetric_diffusion import SymmetricDiffusionPipeline
 
 PROMPT = "red and blue fish, tightly intertwined, 3d rendering, detailed"

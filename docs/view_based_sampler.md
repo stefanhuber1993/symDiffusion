@@ -1,6 +1,6 @@
 # View-based symmetric denoising ("plane sampler")
 
-Code: `symmetric_diffusion/view_sampler.py`, runner: `run_views.py`.
+Code: `symmetric_diffusion/view_sampler.py`, runner: `scripts/run_plane_sampler.py`.
 Started 2026-10-06 as an alternative to the v3 pipeline in `pipeline.py`.
 
 ## Why a new sampler
@@ -157,5 +157,5 @@ Rendering at 1024 px with fp32 VAE thrashes 16 GB — use `--render 96`.
 
 Reproduce the best one:
 ```bash
-python run_views.py --groups p4 --cell 80 --views 4 --steps 25 --mode hybrid --switch 0.5 --render 96
+python scripts/run_plane_sampler.py --groups p4 --cell 80 --views 4 --steps 25 --mode hybrid --switch 0.5 --render 96
 ```

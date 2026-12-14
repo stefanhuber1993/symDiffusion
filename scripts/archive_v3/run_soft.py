@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Test soft symmetry: don't force latent symmetric every step."""
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import torch, os, time
 from symmetric_diffusion import SymmetricDiffusionPipeline
 from symmetric_diffusion.symmetrize import symmetrize_latent

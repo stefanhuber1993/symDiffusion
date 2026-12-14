@@ -1,46 +1,55 @@
 #!/usr/bin/env python3
-"""Compare p1 vs pg diffusion process to find where symmetry kills detail."""
+"""Test per-step pixel-space symmetrization with intermediate capture."""
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import torch
 import os
+
 from symmetric_diffusion import SymmetricDiffusionPipeline
 from symmetric_diffusion.pipeline import compute_cell_height
 from symmetric_diffusion.wallpaper_groups import get_group
 
 def main():
-    # Best parameters found so far
     prompt = "red and blue fish, high contrast, crisp details"
     cfg = 5.0
     steps = 45
     seed = 42
-    symmetrize_fraction = 0.6
-    symmetrize_every_n = 8
     width = 320
     aspect_ratio = 1.5
 
     device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
     dtype = torch.float32
 
+    group = get_group("pg")
+    height = compute_cell_height(width, group, aspect_ratio)
+
     print(f"Device: {device}")
+    print(f"Testing per-step pixel-space symmetrization")
     print(f"Prompt: {prompt}")
-    print(f"Steps: {steps}, CFG: {cfg}, Seed: {seed}")
-    print(f"Symmetrize: fraction={symmetrize_fraction}, every_n={symmetrize_every_n}")
+    print(f"Size: {width}x{height}, Steps: {steps}")
     print()
 
     # Capture intermediates at these steps
-    # -1 = initial noise (before any denoising)
-    # 0, 5, 10... = after denoising step
-    capture_steps = [-1, 0, 5, 10, 15, 20, 25, 30, 35, 40, 44]
+    capture_steps = [-1, 0, 10, 20, 30, 40, 44]
+    os.makedirs("experiments/pixel_sym_per_step", exist_ok=True)
 
-    for group_name in ["p1", "pg"]:
+    configs = [
+        ("p1_baseline", "p1", False, 0, False, 0),
+        ("pg_latent_sym", "pg", True, 0.6, False, 0),
+        ("pg_pixel_sym_every_5", "pg", False, 0.0, True, 5),
+        ("pg_pixel_sym_every_3", "pg", False, 0.0, True, 3),
+        ("pg_pixel_sym_every_1", "pg", False, 0.0, True, 1),
+    ]
+
+    for config_name, group_name, use_latent_sym, lat_sym_frac, use_pixel_sym, pix_sym_every_n in configs:
         print(f"\n{'='*60}")
-        print(f"Generating {group_name.upper()}")
+        print(f"Config: {config_name}")
+        print(f"Group: {group_name}, Latent_sym: {use_latent_sym}, Pixel_sym: {use_pixel_sym} (every {pix_sym_every_n})")
         print(f"{'='*60}")
 
         group = get_group(group_name)
         height = compute_cell_height(width, group, aspect_ratio)
 
-        print(f"Loading model...")
         pipe = SymmetricDiffusionPipeline.from_pretrained(
             "stable-diffusion-v1-5/stable-diffusion-v1-5",
             wallpaper_group=group_name,
@@ -48,7 +57,7 @@ def main():
         )
         pipe.to(device)
 
-        print(f"Generating {width}x{height} with intermediates...")
+        print(f"Generating with intermediates...")
         result = pipe(
             prompt=prompt,
             negative_prompt="blurry, low quality",
@@ -57,40 +66,43 @@ def main():
             width=width,
             height=height,
             seed=seed,
-            symmetrize_fraction=symmetrize_fraction,
+            symmetrize_fraction=lat_sym_frac if use_latent_sym else 0.0,
             symmetrize_noise_pred=True,
-            symmetrize_every_n=symmetrize_every_n,
+            symmetrize_every_n=8 if use_latent_sym else 1,
             noise_target_freq=0.0,
             noise_freq_bandwidth=0.04,
             noise_bandpass_alpha=1.0,
             use_nn_symmetrize=True,
             apply_cell_shift=False,
+            pixel_space_symmetrize=use_pixel_sym,
+            pixel_symmetrize_every_n=pix_sym_every_n if use_pixel_sym else 1,
             save_intermediate_steps=capture_steps,
         )
 
         final_image, intermediates = result
 
-        # Save final image
-        os.makedirs("iteration/debug", exist_ok=True)
-        output_path = f"iteration/debug/{group_name}_final.png"
-        final_image.save(output_path)
-        print(f"Saved final image: {output_path}")
+        # Save final
+        final_path = f"experiments/pixel_sym_per_step/{config_name}_final.png"
+        final_image.save(final_path)
+        print(f"Saved final: {final_path}")
 
         # Save intermediates
         for step_idx, img in sorted(intermediates.items()):
-            img_path = f"iteration/debug/{group_name}_step_{step_idx:02d}.png"
+            img_path = f"experiments/pixel_sym_per_step/{config_name}_step_{step_idx:02d}.png"
             img.save(img_path)
 
         print(f"Saved {len(intermediates)} intermediate steps")
 
-        # Clean up to save memory
+        # Clean up
         del pipe
         torch.cuda.empty_cache()
 
     print(f"\n{'='*60}")
     print("Comparison complete!")
-    print(f"Images saved in iteration/debug/")
-    print(f"Compare {group_name}_step_*.png files side-by-side")
+    print(f"Images saved in experiments/pixel_sym_per_step/")
+    print(f"Compare:")
+    print(f"  - p1_baseline_* vs pg_latent_sym_* (current approach)")
+    print(f"  - pg_latent_sym_* vs pg_pixel_sym_every_* (new approaches)")
     print(f"{'='*60}")
 
 if __name__ == "__main__":

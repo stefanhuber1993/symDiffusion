@@ -550,7 +550,7 @@ class SymmetricDiffusionPipeline:
 
         # Decode
         latents = latents / self.pipe.vae.config.scaling_factor
-        image = self.pipe.vae.decode(latents).sample
+        image = self.pipe.vae.decode(latents.to(self.pipe.vae.dtype)).sample  # VAE may be kept in fp32
 
         image = (image / 2 + 0.5).nan_to_num(0.0).clamp(0, 1)
         image = image.cpu().permute(0, 2, 3, 1).float().numpy()

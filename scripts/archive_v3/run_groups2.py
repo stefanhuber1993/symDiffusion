@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Test glide/rotation groups that avoid pure mirrors."""
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import torch, os, time
 from symmetric_diffusion import SymmetricDiffusionPipeline
 

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Quick comparison: symmetrize noise pred vs not, and multiple groups."""
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import torch, os, time
 from PIL import Image
 

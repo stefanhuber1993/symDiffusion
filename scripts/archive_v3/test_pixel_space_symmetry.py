@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Test symmetrization in pixel space instead of latent space."""
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import torch
 import numpy as np
 from PIL import Image
@@ -52,8 +53,8 @@ def main():
         use_nn_symmetrize=True,
     )
 
-    os.makedirs("iteration/pixel_space", exist_ok=True)
-    image_p1.save("iteration/pixel_space/01_p1_baseline.png")
+    os.makedirs("experiments/pixel_space", exist_ok=True)
+    image_p1.save("experiments/pixel_space/01_p1_baseline.png")
     print("Saved: 01_p1_baseline.png")
 
     # Convert to numpy for pixel manipulation
@@ -76,7 +77,7 @@ def main():
     img_sym_np = img_sym.squeeze(0).permute(1, 2, 0).cpu().numpy()
     img_sym_np = np.clip(img_sym_np * 255, 0, 255).astype(np.uint8)
     image_pg_pixel = Image.fromarray(img_sym_np)
-    image_pg_pixel.save("iteration/pixel_space/02_pg_pixel_space_symmetry.png")
+    image_pg_pixel.save("experiments/pixel_space/02_pg_pixel_space_symmetry.png")
     print("Saved: 02_pg_pixel_space_symmetry.png")
 
     # For comparison: also generate pg with latent-space symmetry
@@ -105,7 +106,7 @@ def main():
         use_nn_symmetrize=True,
     )
 
-    image_pg_latent.save("iteration/pixel_space/03_pg_latent_space_symmetry.png")
+    image_pg_latent.save("experiments/pixel_space/03_pg_latent_space_symmetry.png")
     print("Saved: 03_pg_latent_space_symmetry.png")
 
     print("\n" + "="*60)

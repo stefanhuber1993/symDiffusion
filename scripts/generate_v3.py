@@ -4,21 +4,22 @@ Generate Escher-style symmetric tessellations using Stable Diffusion.
 
 Examples:
     # p4 symmetry (4-fold rotation, square cell)
-    python generate.py --prompt "interlocking lizards pattern" --group p4
+    python scripts/generate_v3.py --prompt "interlocking lizards pattern" --group p4
 
     # p6 symmetry (6-fold rotation, hex cell — height auto-computed)
-    python generate.py --prompt "a tessellation of fish" --group p6
+    python scripts/generate_v3.py --prompt "a tessellation of fish" --group p6
 
     # p2 with non-square rectangular cell (aspect ratio 1.5)
-    python generate.py --prompt "repeating floral pattern" --group p2 --aspect-ratio 1.5
+    python scripts/generate_v3.py --prompt "repeating floral pattern" --group p2 --aspect-ratio 1.5
 
     # Just tiling, no internal symmetry
-    python generate.py --prompt "repeating floral pattern" --group p1
+    python scripts/generate_v3.py --prompt "repeating floral pattern" --group p1
 
     # List all available wallpaper groups
-    python generate.py --list-groups
+    python scripts/generate_v3.py --list-groups
 """
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))  # repo root
 import argparse
 import math
 import os

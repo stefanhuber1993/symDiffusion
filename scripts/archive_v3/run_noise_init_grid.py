@@ -19,12 +19,12 @@ structural hint" — the diffusion process still has full freedom but is
 nudged toward placing large features in specific locations.
 """
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[2]))  # repo root
 import os, sys, math
 import torch
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-sys.path.insert(0, os.path.dirname(__file__))
 from symmetric_diffusion import SymmetricDiffusionPipeline
 
 PROMPT = "red and blue fish, tightly intertwined, 3d rendering, detailed"

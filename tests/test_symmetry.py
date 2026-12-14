@@ -4,6 +4,7 @@ Test that the symmetry operations and symmetrization work correctly.
 Runs without GPU or Stable Diffusion model — just tests the math.
 """
 
+import sys as _sys, pathlib as _pl; _sys.path.insert(0, str(_pl.Path(__file__).resolve().parents[1]))  # repo root
 import torch
 import math
 from symmetric_diffusion.wallpaper_groups import get_group, list_groups
